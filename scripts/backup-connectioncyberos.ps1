@@ -23,6 +23,9 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+# Evita que PowerShell 7.3+ converta saida em stderr de comandos nativos (git, robocopy)
+# com codigo de saida != 0 em excecao terminante. O script ja checa $LASTEXITCODE manualmente.
+$PSNativeCommandUseErrorActionPreference = $false
 $StartTime = Get-Date
 
 $ProjectName = "connectioncyberos"
@@ -216,53 +219,69 @@ function Sync-GitHub {
         return
     }
 
-    if (!(Test-Path (Join-Path $Origem ".git"))) {
-        Write-Log "[GIT] Inicializando repositorio local." DarkYellow -LogType git
-        git init | Out-Null
-        git branch -M $BranchPadrao
-        git remote add origin $GitRemote
-    } else {
-        $remoteAtual = git remote get-url origin 2>$null
-        if ($remoteAtual -ne $GitRemote) {
-            git remote set-url origin $GitRemote
-            Write-Log "[GIT] Remote atualizado para $GitRemote" DarkYellow -LogType git
-        }
-    }
+    # Comandos Git podem escrever em stderr mesmo em cenarios normais (hints,
+    # HEAD ainda nao resolvido antes do primeiro commit). Isso NAO deve abortar
+    # o script — quem decide sucesso/falha aqui e $LASTEXITCODE, verificado
+    # explicitamente em cada etapa. Por isso a preferencia de erro e relaxada
+    # apenas dentro deste bloco e restaurada no final, aconteca o que acontecer.
+    $EAPAnterior = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $repoRecemCriado = $false
 
-    $branchAtual = git rev-parse --abbrev-ref HEAD 2>$null
-    if ($branchAtual -ne $BranchPadrao) {
-        Write-Log "[GIT] Branch atual: $branchAtual. Usando push para HEAD." DarkYellow -LogType git
-    }
-
-    $status = git status --porcelain
-    if ($status) {
-        Write-Log "[GIT] Alteracoes detectadas. Preparando commit..." Cyan -LogType git
-        git add -A
-
-        if ([string]::IsNullOrWhiteSpace($CommitMessage)) {
-            $CommitMessage = "backup: $ProjectDisplayName $DataHumana"
-        }
-
-        git commit -m $CommitMessage
-        if ($LASTEXITCODE -eq 0) {
-            Write-Log "[OK] Commit criado: $CommitMessage" Green -LogType git
+        if (!(Test-Path (Join-Path $Origem ".git"))) {
+            Write-Log "[GIT] Inicializando repositorio local." DarkYellow -LogType git
+            git init -b $BranchPadrao 2>$null | Out-Null
+            git remote add origin $GitRemote 2>$null | Out-Null
+            $repoRecemCriado = $true
+            Write-Log "[OK] Repositorio local inicializado na branch $BranchPadrao." Green -LogType git
         } else {
-            Write-Log "[AVISO] Commit nao criado. Verifique saida do Git." DarkYellow -LogType git
+            $remoteAtual = git remote get-url origin 2>$null
+            if ($remoteAtual -ne $GitRemote) {
+                git remote set-url origin $GitRemote 2>$null | Out-Null
+                Write-Log "[GIT] Remote atualizado para $GitRemote" DarkYellow -LogType git
+            }
+
+            $branchAtual = git rev-parse --abbrev-ref HEAD 2>$null
+            if ($branchAtual -and $branchAtual -ne $BranchPadrao -and $branchAtual -ne "HEAD") {
+                Write-Log "[GIT] Branch atual: $branchAtual. Usando push para HEAD." DarkYellow -LogType git
+            }
         }
-    } else {
-        Write-Log "[GIT] Sem alteracoes pendentes." DarkYellow -LogType git
-    }
 
-    Write-Log "[GIT] Enviando para GitHub..." Cyan -LogType git
-    git push -u origin HEAD
+        $status = git status --porcelain 2>$null
+        if ($status) {
+            Write-Log "[GIT] Alteracoes detectadas. Preparando commit..." Cyan -LogType git
+            git add -A 2>$null | Out-Null
 
-    if ($LASTEXITCODE -eq 0) {
-        $hash = git rev-parse --short HEAD
-        Write-Log "[OK] Push realizado com sucesso. HEAD: $hash" Green -LogType git
-        Write-Log "[AUDITORIA] commit=$hash" DarkCyan
-    } else {
-        Write-Log "[ERRO] Push falhou. Verifique credenciais, token ou conexao." Red -LogType git
-        throw "Falha no git push"
+            if ([string]::IsNullOrWhiteSpace($CommitMessage)) {
+                $CommitMessage = "backup: $ProjectDisplayName $DataHumana"
+            }
+
+            git commit -m $CommitMessage 2>$null | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+                Write-Log "[OK] Commit criado: $CommitMessage" Green -LogType git
+            } else {
+                Write-Log "[AVISO] Commit nao criado. Verifique saida do Git." DarkYellow -LogType git
+            }
+        } elseif ($repoRecemCriado) {
+            Write-Log "[AVISO] Repositorio recem-criado sem nenhum arquivo para commitar." DarkYellow -LogType git
+        } else {
+            Write-Log "[GIT] Sem alteracoes pendentes." DarkYellow -LogType git
+        }
+
+        Write-Log "[GIT] Enviando para GitHub..." Cyan -LogType git
+        git push -u origin HEAD 2>$null | Out-Null
+
+        if ($LASTEXITCODE -eq 0) {
+            $hash = git rev-parse --short HEAD 2>$null
+            Write-Log "[OK] Push realizado com sucesso. HEAD: $hash" Green -LogType git
+            Write-Log "[AUDITORIA] commit=$hash" DarkCyan
+        } else {
+            Write-Log "[ERRO] Push falhou. Verifique credenciais, token ou conexao." Red -LogType git
+            throw "Falha no git push"
+        }
+    } finally {
+        $ErrorActionPreference = $EAPAnterior
     }
 }
 

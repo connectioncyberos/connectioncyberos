@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentação do ConnectionCyberOS
+    url: https://github.com/connectioncyberos/connectioncyberos/tree/main/docs
+    about: Consulte o Master Blueprint e o Documento 002 antes de abrir uma issue.

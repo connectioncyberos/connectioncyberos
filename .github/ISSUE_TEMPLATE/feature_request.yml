@@ -1,0 +1,35 @@
+name: Feature Request
+description: Propor uma nova funcionalidade ou módulo
+title: "feat: "
+labels: ["feature", "triage"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual problema isso resolve
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta de solução
+    validations:
+      required: true
+  - type: input
+    id: missao
+    attributes:
+      label: Missão / Milestone relacionado
+      placeholder: "Ex.: Missão 3 — GitHub Manager"
+    validations:
+      required: false
+  - type: dropdown
+    id: prioridade
+    attributes:
+      label: Prioridade
+      options:
+        - p0-critical
+        - p1-high
+        - p2-medium
+        - p3-low
+    validations:
+      required: true

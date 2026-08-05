@@ -1,0 +1,30 @@
+﻿[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] 
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] ============================================================
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos]   ConnectionCyberOS | BACKUP MANAGER v2 | 2026-08-05 16:19:58 | user:joaqu
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] ============================================================
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] 
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] [VALIDACAO] Ambiente
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] ------------------------------------------------------------
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] [OK] Origem encontrada: C:\Projetos\connectioncyberos
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] [OK] Git encontrado.
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] [OK] Robocopy encontrado.
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] 
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] [COPIA] OneDrive -> C:\Users\joaqu\OneDrive\Projetos\connectioncyberos
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] ------------------------------------------------------------
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] [DRY-RUN] Copia simulada para C:\Users\joaqu\OneDrive\Projetos\connectioncyberos
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] 
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] [COPIA] HD Externo -> E:\Projetos\connectioncyberos
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] ------------------------------------------------------------
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] [DRY-RUN] Copia simulada para E:\Projetos\connectioncyberos
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] 
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] [ZIP] Gerando snapshot versionado
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] ------------------------------------------------------------
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] [DRY-RUN] ZIP simulado: E:\Projetos\Snapshots\connectioncyberos\2026\08\connectioncyberos_2026-08-05_161958.zip
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] 
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] [GIT] Sincronizando GitHub
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] ------------------------------------------------------------
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] [DRY-RUN] Git sync simulado.
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] 
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] ============================================================
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos]   BACKUP CONCLUIDO COM SUCESSO | 2026-08-05 16:19:58 | duracao: 00:00
+[2026-08-05 16:19:58] [user:joaqu] [connectioncyberos] ============================================================
